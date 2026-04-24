@@ -9,6 +9,8 @@ public class Player : MonoBehaviour
     PlayerInput playerInput;
     Rigidbody2D rb;
 
+    private bool isJumping = false;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -22,10 +24,22 @@ public class Player : MonoBehaviour
         var move = playerInput.actions["Move"].ReadValue<Vector2>();
 
         rb.linearVelocityX = move.x * speed;
-
-        if (playerInput.actions["Jump"].WasPressedThisFrame())
+        if (Input.GetKeyDown(KeyCode.Space) && !isJumping)
         {
-            rb.linearVelocityY = jumpSpeed;
+
+            if (playerInput.actions["Jump"].WasPressedThisFrame())
+            {
+                rb.linearVelocityY = jumpSpeed;
+            }
+            isJumping = true;
+        }
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if(collision.gameObject.CompareTag("Floor"))
+        {
+            isJumping = false;
         }
     }
 }
